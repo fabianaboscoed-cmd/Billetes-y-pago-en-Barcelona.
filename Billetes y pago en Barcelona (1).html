@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billetes y pago en Barcelona</title>
+<meta name="claude:search" content="Interactive Spanish language learning activity about buying and validating public transport tickets in Barcelona. Includes a reading text with clickable vocabulary tooltips, a word-matching mini game, a four-puzzle escape room, and a Google Maps route-planning oral production activity with work cards and a checklist. Designed for A2-level ELE students.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lúdico y claro, como un juego de clase para A2
+   IDEA: una tarjeta de transporte que pasa por el validador de TMB
+   PICTURE: tarjeta T-mobilitat grande junto a un validador con luz azul que se enciende con cada acierto
+   COLOUR and TYPE: verde dominante, tinta oscura, azul validador como acento; Barlow (rotulación de señalética)
+   LAYOUT: cabecera-cartel verde a todo el ancho, pestañas como líneas de metro, una columna de juego */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141416);--ink:light-dark(#18181b,#f2f2f0);--soft:light-dark(#5b5b63,#b4b4bb);
+--red:#009639;--redd:light-dark(#007a2e,#5ce0a0);--blue:#1e7bff;--card:light-dark(#f4f4f2,#1f1f23);--line:light-dark(#e2e2de,#34343a);
+--ok:light-dark(#0f7a3a,#4fd18a);--bad:light-dark(#b3261e,#ff7a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.hero{background:var(--red);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px)}
+.hero p{margin:.6em 0 0;max-width:34em;opacity:.95}
+.pic{position:relative;height:230px}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+main{max-width:860px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.tabs{display:flex;gap:6px;margin:0 auto;max-width:860px;padding:12px max(5vw,16px) 0}
+.tabs a{font:600 17px Barlow,sans-serif;min-height:44px;padding:8px 20px;border-radius:12px 12px 0 0;border:2px solid var(--line);border-bottom:none;background:var(--bg);color:var(--soft);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.tabs a[aria-current=page]{background:var(--card);color:var(--ink);border-color:var(--ink)}
+.view{display:none;margin-bottom:clamp(28px,5vw,48px)}
+.view.on{display:block}
+h2{font-size:clamp(30px,4vw,40px)}
+h3{font-size:24px;margin-top:8px}
+.lead{color:var(--soft);margin:.4em 0 1.2em}
+.box{background:var(--card);border-radius:16px;padding:clamp(18px,3vw,28px);margin:18px 0}
+.stmt{font-size:clamp(20px,2.6vw,26px);font-weight:600;margin:6px 0 18px;min-height:2.6em}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button{font:600 17px Barlow,sans-serif;min-height:46px;padding:8px 20px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+a.btn{display:inline-flex;align-items:center;font:600 17px Barlow,sans-serif;min-height:46px;padding:8px 20px;border-radius:12px;border:2px solid var(--ink);color:var(--ink);text-decoration:none}
+a.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.ctx mark{background:color-mix(in srgb,var(--red) 16%,transparent);color:inherit;font-weight:600;padding:0 3px;border-radius:4px}
+.qq{margin:12px 0}.qq p{margin:0 0 8px;font-weight:600}
+.qq button.ok{border-color:var(--ok);color:var(--ok)}.qq button.no{border-color:var(--bad);color:var(--bad)}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button.sel{background:var(--ink);color:var(--bg)}
+.meta{display:flex;justify-content:space-between;gap:12px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;border-left:5px solid;display:none}
+.fb.ok{display:block;border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.fb.bad{display:block;border-color:var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.lock{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.slot{width:54px;height:64px;border-radius:12px;border:2px dashed var(--line);display:grid;place-items:center;font:700 32px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.slot.got{border:2px solid var(--blue);color:var(--blue)}
+.prueba{border-top:1px solid var(--line);padding-top:18px;margin-top:22px}
+.prueba.locked{opacity:.4;pointer-events:none}
+.steps{display:grid;gap:8px;margin:10px 0}
+.steps button{text-align:left;font-weight:500;border-width:1px}
+.order{counter-reset:s;list-style:none;padding:0;margin:10px 0;display:grid;gap:6px}
+.order li{counter-increment:s;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.order li::before{content:counter(s) ". ";font-weight:700;color:var(--red)}
+textarea,input{font:16px Barlow,sans-serif;width:100%;padding:12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips span{padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:14px}
+.chips span.yes{border-color:var(--ok);color:var(--ok);font-weight:600}
+.revisor{font-style:italic;font-size:20px;margin:6px 0 12px}
+ul.check{padding-left:1.2em}
+.note{font-size:14px;color:var(--soft);margin-top:28px}
+a{color:var(--redd)}
+.ficha-btn{text-align:left;font-weight:500;border-width:1px;width:100%}
+.ficha-btn.sel{background:var(--red);border-color:var(--red);color:#fff}
+.ficha-detail-inner{display:grid;gap:6px}
+.ficha-detail-inner p{margin:0}
+.ficha-detail-inner .tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--redd)}
+.check-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);cursor:pointer;font-weight:500;user-select:none}
+.check-item.checked{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.check-item::before{content:'';width:22px;height:22px;border-radius:6px;border:2px solid var(--line);flex-shrink:0}
+.check-item.checked::before{background:var(--ok);border-color:var(--ok);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'/%3E%3C/svg%3E");background-size:16px;background-position:center;background-repeat:no-repeat}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.pic{height:170px;order:-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+mark{cursor:pointer;position:relative;border-radius:4px;transition:background .2s}
+mark:hover{background:#ffe066}
+.tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:10px;font-size:14px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s;z-index:10;font-weight:500}
+.tip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--ink)}
+mark.show .tip{opacity:1}
+.match-zone{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media(max-width:500px){.match-zone{grid-template-columns:1fr}}
+.m-word,.m-def{padding:12px 16px;border-radius:12px;border:2px solid var(--line);font-weight:600;cursor:pointer;text-align:center;user-select:none;transition:all .15s}
+.m-word{background:color-mix(in srgb,var(--red) 8%,transparent);color:var(--redd)}
+.m-word.sel{background:var(--red);color:#fff;border-color:var(--red)}
+.m-word.done{opacity:.45;pointer-events:none;border-style:dashed}
+.m-def{background:var(--bg);font-weight:500}
+.m-def.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.m-def.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.m-def.wrong{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#glow{transition:opacity .35s}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div>
+    <h1>Billetes y pago en Barcelona</h1>
+    <p>Practica cómo comprar, cargar y validar tu billete en el metro, el bus, el tranvía y el tren. Lee primero «Antes de empezar» y después haz las tres actividades.</p>
+  </div>
+  <div class="pic" aria-hidden="true">
+    <svg viewBox="0 0 400 230" preserveAspectRatio="xMidYMid meet">
+      <defs><linearGradient id="cg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e9e9ea"/></linearGradient>
+      <linearGradient id="vg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3a3a40"/><stop offset="1" stop-color="#1b1b1f"/></linearGradient></defs>
+      <rect x="248" y="20" width="120" height="200" rx="18" fill="url(#vg)"/>
+      <rect x="262" y="36" width="92" height="56" rx="8" fill="#0d0d10"/>
+      <text x="308" y="70" text-anchor="middle" fill="#7fb2ff" font-family="Barlow Condensed" font-weight="700" font-size="20" id="vtext">VALIDA</text>
+      <circle cx="308" cy="140" r="38" fill="#0d0d10"/>
+      <circle id="glow" cx="308" cy="140" r="30" fill="#1e7bff" opacity=".35"/>
+      <circle cx="308" cy="140" r="30" fill="none" stroke="#7fb2ff" stroke-width="3"/>
+      <g transform="rotate(-12 140 130)">
+        <rect x="40" y="70" width="200" height="126" rx="14" fill="#000" opacity=".18" transform="translate(6 8)"/>
+        <rect x="40" y="70" width="200" height="126" rx="14" fill="url(#cg)"/>
+        <rect x="40" y="70" width="200" height="34" rx="14" fill="#009639"/><rect x="40" y="90" width="200" height="14" fill="#009639"/>
+        <text x="56" y="94" fill="#fff" font-family="Barlow Condensed" font-weight="700" font-size="20">T-mobilitat</text>
+        <text x="56" y="140" fill="#18181b" font-family="Barlow Condensed" font-weight="700" font-size="30">T-casual</text>
+        <text x="56" y="166" fill="#5b5b63" font-family="Barlow" font-size="15">10 viajes · zona 1</text>
+        <rect x="196" y="150" width="28" height="22" rx="4" fill="#c9a94a"/>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<nav class="tabs">
+  <a href="#actividades">📋 Actividades</a>
+  <a href="#maps">🗺️ Google Maps</a>
+</nav>
+
+<main>
+<section class="view" id="v-intro">
+  <h2>Antes de empezar</h2>
+  <p class="lead">Primero conocemos el contexto y las palabras. Después jugamos.</p>
+
+  <div class="box">
+    <h3>📌 Instrucciones</h3>
+    <p>Lee el texto informativo <em>«Viajar en Barcelona»</em> y toca las palabras resaltadas para descubrir su significado. Después, completa el mini juego de emparejar. Si durante la actividad tienes alguna duda, vuelve a este texto.</p>
+  </div>
+
+  <div class="box ctx">
+    <h3>Viajar en Barcelona</h3>
+    <p>En Barcelona hay metro, bus, tranvía y tren. Para viajar necesitas un <mark data-tip="🎫 Papel o código que pagas para hacer un viaje">billete</mark> o una <mark data-tip="💳 Tarjeta recargable que guardas y usas muchas veces">tarjeta</mark>.</p>
+    <p>Puedes comprar un <mark data-tip="🎫 Papel o código que pagas para hacer un viaje">billete</mark> sencillo en la máquina: sirve para un viaje. Si viajas mucho, es mejor la T-casual: tiene 10 viajes. La cargas en la <mark data-tip="💳 Tarjeta recargable que guardas y usas muchas veces">tarjeta</mark> T-mobilitat o en el <mark data-tip="📱 Tu teléfono: puedes usarlo como billete">móvil</mark>, con la <mark data-tip="📲 Programa que instalas en el móvil (aplicación)">app</mark> de TMB.</p>
+    <p>Antes de empezar el viaje, siempre tienes que <mark data-tip="✅ Acercar la tarjeta o el móvil al lector azul para activar el viaje">validar</mark>: acercas la tarjeta o el móvil al lector azul. Si cambias del metro al bus, validas otra vez. En el bus también puedes pagar un billete sencillo con tu tarjeta del banco.</p>
+  </div>
+
+  <div class="box" id="matchBox">
+    <h3>🎯 ¡Empareja!</h3>
+    <p>Conecta cada palabra con su significado. Toca primero la <strong>palabra</strong> y después la <strong>definición</strong> correcta.</p>
+    <div class="match-zone" id="matchZone"></div>
+    <div class="fb" id="matchFb"></div>
+    <div class="row" style="margin-top:12px"><button id="matchReset">Reiniciar</button></div>
+  </div>
+
+</section>
+
+<section class="view" id="v-escape">
+  <h2>Actividad 1 · ¡Que viene el revisor!</h2>
+  <p class="lead">Acabas de llegar a Barcelona. Mañana empiezas las clases y vas en metro y en bus. Hoy hay revisores en toda la red: si no sabes pagar y validar, ¡multa!</p>
+  <div class="box">
+    <h3>📌 Instrucciones</h3>
+    <p>Supera las <strong>4 pruebas</strong> en orden. Cada prueba te da un número. Al final, escribe los 4 números en el candado para abrirlo y pasar a la siguiente actividad.</p>
+  </div>
+  <div class="box">
+    <div class="lock" aria-label="Candado"><span class="slot" id="s0">?</span><span class="slot" id="s1">?</span><span class="slot" id="s2">?</span><span class="slot" id="s3">?</span></div>
+
+    <div class="prueba" id="p0">
+      <h3>Prueba 1 · La máquina</h3>
+      <p>Vas a hacer <strong>2 viajes al día durante 5 días</strong>. ¿Qué compras en la máquina?</p>
+      <div class="row" data-q="0">
+        <button data-a="0">Billete sencillo · 2,90 €</button>
+        <button data-a="1">T-casual · 10 viajes · 13 €</button>
+      </div>
+      <div class="fb" id="f0"></div>
+    </div>
+
+    <div class="prueba locked" id="p1">
+      <h3>Prueba 2 · El lector azul</h3>
+      <p>Quieres viajar con el móvil. Toca los pasos <strong>en orden</strong>.</p>
+      <div class="steps" id="stepBtns"></div>
+      <ol class="order" id="stepOut"></ol>
+      <div class="row"><button id="stepReset">Borrar orden</button></div>
+      <div class="fb" id="f1"></div>
+    </div>
+
+    <div class="prueba locked" id="p2">
+      <h3>Prueba 3 · El transbordo</h3>
+      <p>Bajas del metro y subes al bus. El conductor te mira. ¿Qué haces?</p>
+      <div class="row" data-q="2" style="flex-direction:column;align-items:flex-start">
+        <button data-a="0">Le enseño el billete.</button>
+        <button data-a="1">Valido otra vez la tarjeta.</button>
+        <button data-a="2">No hago nada: ya validé en el metro.</button>
+      </div>
+      <div class="fb" id="f2"></div>
+    </div>
+
+    <div class="prueba locked" id="p3">
+      <h3>Prueba 4 · El revisor</h3>
+      <p class="revisor">«Buenos días. Billete, por favor. ¿Cómo has pagado?»</p>
+      <p>Responde al revisor. Usa <strong>al menos 4</strong> de estas palabras: billete, tarjeta, validar, app (aplicación), móvil.</p>
+      <label for="ans" class="note" style="margin:0;display:block">Tu respuesta</label>
+      <textarea id="ans" placeholder="Escribe aquí tu respuesta al revisor"></textarea>
+      <div class="chips" id="chips"></div>
+      <div class="row" style="margin-top:12px"><button class="pri" id="ansBtn">Responder al revisor</button></div>
+      <div class="fb" id="f3"></div>
+    </div>
+
+    <div class="prueba locked" id="p4">
+      <h3>Abre el candado</h3>
+      <p>Escribe los cuatro números que has conseguido.</p>
+      <div class="row"><input id="code" inputmode="numeric" maxlength="4" style="max-width:160px" aria-label="Código"><button class="pri" id="codeBtn">Abrir</button></div>
+      <div class="fb" id="f4"></div>
+    </div>
+  </div>
+
+</section>
+
+<section class="view" id="v-maps">
+  <h2>Actividad 2 · ¿Cómo llegar con Google Maps?</h2>
+  <p class="lead">Planifica trayectos reales en transporte público por Barcelona y explícalos oralmente.</p>
+
+  <div class="box">
+    <h3>📌 Instrucciones</h3>
+    <p>En parejas, seguid los pasos de abajo. Después elegid vuestra <strong>ficha de trabajo</strong> y explicad el trayecto oralmente usando las <strong>4 expresiones obligatorias</strong>.</p>
+  </div>
+
+  <div class="box">
+    <h3>Pasos</h3>
+    <ol class="order">
+      <li><strong>Configuración inicial:</strong> Uno de los dos abre <a href="https://maps.google.com" target="_blank" rel="noopener">maps.google.com</a> en su dispositivo.</li>
+      <li><strong>Búsqueda de la ruta:</strong> Pulsa sobre el botón azul «Cómo llegar» (icono con la flecha de dirección).</li>
+      <li><strong>Selección del medio:</strong> En el menú superior, selecciona la opción de <strong>Transporte público</strong> (icono de tren/autobús).</li>
+      <li><strong>Introducción de datos:</strong> Escribe el origen y el destino de tu ficha de trabajo.</li>
+      <li><strong>Consulta del itinerario:</strong> Selecciona la primera ruta recomendada para ver pasos, paradas e iconos.</li>
+      <li><strong>Producción oral:</strong> Leed el itinerario y transformadlo en una explicación oral continua con las 4 expresiones obligatorias.</li>
+    </ol>
+  </div>
+
+  <div class="box">
+    <h3>Expresiones obligatorias</h3>
+    <p>Usad estas combinaciones en vuestra explicación:</p>
+    <div class="chips" style="margin-top:14px">
+      <span>coger el metro / el tren</span>
+      <span>subir al bus</span>
+      <span>bajar del bus</span>
+      <span>hacer transbordo</span>
+    </div>
+  </div>
+
+  <div class="box">
+    <h3>🎯 Ejemplo modelo</h3>
+    <p style="font-style:italic;font-size:18px">«Primero <strong>cogemos</strong> el tren en la estación de Sitges. <strong>Bajamos</strong> del tren en Barcelona-Sants y <strong>hacemos transbordo</strong>. Salimos a la calle, <strong>subimos</strong> al bus V15 y <strong>bajamos</strong> del bus delante del destino.»</p>
+  </div>
+
+  <div class="box">
+    <h3>📋 Fichas de trabajo</h3>
+    <p>Elegid vuestra ficha. Pulsad para ver los detalles del trayecto:</p>
+    <div class="row" style="margin:14px 0;flex-direction:column;gap:0">
+      <button class="ficha-btn" data-ficha="0" style="border-radius:12px 12px 0 0;border-bottom:none">🏞️ Ficha 1 · Rumbo al Park Güell</button>
+      <button class="ficha-btn" data-ficha="1" style="border-radius:0;border-bottom:none">⚽ Ficha 2 · Tarde de fútbol en el Camp Nou</button>
+      <button class="ficha-btn" data-ficha="2" style="border-radius:0 0 12px 12px">🏖️ Ficha 3 · Directos a la playa de la Barceloneta</button>
+    </div>
+    <div id="fichaDetail" class="box" style="display:none;margin:0;border:2px solid var(--red)"></div>
+  </div>
+
+  <div class="box" id="checklistBox" style="display:none">
+    <h3>✅ Checklist de producción oral</h3>
+    <p>Mientras explicáis el trayecto, marcad las expresiones que habéis usado:</p>
+    <div id="oralChecks" style="display:grid;gap:8px;margin-top:12px"></div>
+    <div class="fb" id="oralFb" style="margin-top:14px"></div>
+    <div class="row" style="margin-top:12px"><button class="pri" id="oralCheck">Comprobar</button><button id="oralReset">Reiniciar</button></div>
+  </div>
+
+  <div id="finalBox" style="display:none;text-align:center;margin-top:28px;padding:32px 20px;border-radius:16px;background:linear-gradient(135deg,var(--red),#00b347);color:#fff">
+    <div style="font-size:48px;margin-bottom:12px">🎉🚀</div>
+    <h2 style="color:#fff;margin:0 0 8px">¡Lo has conseguido!</h2>
+    <p style="font-size:18px;margin:0 0 16px;opacity:.95">Has completado todas las actividades. Ya estás preparado/a para moverte por Barcelona en transporte público como un auténtico barcelonés.</p>
+    <p style="font-size:15px;margin:0;opacity:.8">🗣️ Ahora sal a la calle y pon en práctica todo lo aprendido. ¡Buen viaje!</p>
+  </div>
+</section>
+
+<p class="note">Datos de las tarifas y normas: TMB (Transports Metropolitans de Barcelona), 2026. Actividad del bloque «Billetes y pago».</p>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let glowT;
+const glow=()=>{const g=$('#glow'),t=$('#vtext');g.setAttribute('opacity','1');t.textContent='OK';clearTimeout(glowT);glowT=setTimeout(()=>{g.setAttribute('opacity','.35');t.textContent='VALIDA'},900)};
+const fb=(el,ok,html)=>{el.className='fb '+(ok?'ok':'bad');el.innerHTML=html};
+
+/* Tooltips en palabras resaltadas */
+$$('mark[data-tip]').forEach(m=>{
+  const sp=document.createElement('span');sp.className='tip';sp.textContent=m.dataset.tip;m.appendChild(sp);
+  m.addEventListener('click',e=>{e.stopPropagation();$$('mark').forEach(x=>x.classList.remove('show'));m.classList.add('show')});
+});
+document.addEventListener('click',()=>$$('mark').forEach(x=>x.classList.remove('show')));
+
+/* Mini juego emparejar */
+const MATCH=[
+  {w:'Billete',d:'Papel o código para hacer un viaje'},
+  {w:'Tarjeta',d:'Soporte recargable para muchos viajes'},
+  {w:'Validar',d:'Acercar al lector azul para activar el viaje'},
+  {w:'App',d:'Programa que se instala en el móvil'},
+  {w:'Móvil',d:'Teléfono que puedes usar como billete'}
+];
+let mSel=null,mDone=0;
+const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const mRender=()=>{mSel=null;mDone=0;$('#matchFb').className='fb';
+  const ws=shuffle(MATCH.map((m,i)=>({i,t:m.w})));const ds=shuffle(MATCH.map((m,i)=>({i,t:m.d})));
+  $('#matchZone').innerHTML=
+    '<div style="display:grid;gap:8px">'+ws.map(x=>`<div class="m-word" data-mi="${x.i}">${esc(x.t)}</div>`).join('')+'</div>'+
+    '<div style="display:grid;gap:8px">'+ds.map(x=>`<div class="m-def" data-mi="${x.i}">${esc(x.t)}</div>`).join('')+'</div>';
+};
+$('#matchZone').addEventListener('click',e=>{
+  const w=e.target.closest('.m-word:not(.done)'),d=e.target.closest('.m-def:not(.ok)');
+  if(w){$$('.m-word').forEach(x=>x.classList.remove('sel'));w.classList.add('sel');mSel=+w.dataset.mi;return}
+  if(d&&mSel!==null){
+    if(+d.dataset.mi===mSel){d.classList.add('ok');const wd=$(`.m-word[data-mi="${mSel}"]`);wd.classList.add('done');wd.classList.remove('sel');mSel=null;mDone++;
+      if(mDone===MATCH.length)fb($('#matchFb'),1,'<strong>¡Perfecto!</strong> Ya conoces las 5 palabras clave. Ahora pasa a la actividad. 🚀')}
+    else{d.classList.add('wrong');setTimeout(()=>d.classList.remove('wrong'),400)}
+  }
+});
+$('#matchReset').addEventListener('click',mRender);
+mRender();
+
+/* Escape room */
+const DIG=['7','3','5','9'];
+const solve=n=>{const s=$('#s'+n);s.textContent=DIG[n];s.classList.add('got');glow();$('#p'+(n+1)).classList.remove('locked')};
+$('[data-q="0"]').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a==='1'){fb($('#f0'),1,'<strong>¡Correcto!</strong> Haces 10 viajes y la T-casual tiene 10 viajes por 13 €. Con billetes sencillos pagarías 29 €. Tu número: <strong>7</strong>.');$$('[data-q="0"] button').forEach(x=>x.disabled=true);solve(0)}
+  else fb($('#f0'),0,'Piensa: 10 billetes sencillos cuestan 10 × 2,90 € = 29 €. ¿Hay algo más barato?');});
+
+const STEPS=["Descargo la app de TMB.","Me doy de alta en la app.","Cargo la T-casual en el móvil.","Acerco el móvil al lector azul.","Valido y paso."];
+const SH=[2,4,0,3,1];let picked=[];
+const stepRender=()=>{$('#stepBtns').innerHTML=SH.map(i=>`<button data-i="${i}" ${picked.includes(i)?'disabled':''}>${esc(STEPS[i])}</button>`).join('');
+  $('#stepOut').innerHTML=picked.map(i=>`<li>${esc(STEPS[i])}</li>`).join('');};
+$('#stepBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;picked.push(+b.dataset.i);stepRender();
+  if(picked.length===STEPS.length){
+    if(picked.every((v,k)=>v===k)){fb($('#f1'),1,'<strong>¡Perfecto!</strong> Primero descargas la app, después cargas el título y al final validas. Tu número: <strong>3</strong>.');$$('#stepBtns button,#stepReset').forEach(x=>x.disabled=true);solve(1)}
+    else fb($('#f1'),0,'El orden no es correcto. Pista: sin la app no puedes cargar nada. Borra y prueba otra vez.');}});
+$('#stepReset').addEventListener('click',()=>{picked=[];$('#f1').className='fb';stepRender()});
+stepRender();
+
+$('[data-q="2"]').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a==='1'){fb($('#f2'),1,'<strong>¡Eso es!</strong> En cada transbordo hay que <strong>validar</strong> otra vez. Tu número: <strong>5</strong>.');$$('[data-q="2"] button').forEach(x=>x.disabled=true);solve(2)}
+  else fb($('#f2'),0,'Cuidado: enseñar el billete no es suficiente. En Barcelona hay que validar en cada transbordo.');});
+
+const UNITS=[["billete",/billete/i],["tarjeta",/tarjeta/i],["validar",/valid(a|o|é|e|ar|ado|ada|as|amos)/i],["app / aplicación",/\bapp\b|aplicaci[oó]n/i],["móvil",/m[oó]vil/i]];
+const chips=()=>{const t=$('#ans').value;$('#chips').innerHTML=UNITS.map(([n,r])=>`<span class="${r.test(t)?'yes':''}">${esc(n)}</span>`).join('')};
+$('#ans').addEventListener('input',chips);chips();
+$('#ansBtn').addEventListener('click',()=>{const t=$('#ans').value;const n=UNITS.filter(([,r])=>r.test(t)).length;
+  if(n>=4){fb($('#f3'),1,`<strong>El revisor sonríe: «Todo correcto, buen viaje».</strong> Has usado ${n} palabras del bloque. Tu número: <strong>9</strong>.`);$('#ansBtn').disabled=true;$('#ans').readOnly=true;solve(3)}
+  else fb($('#f3'),0,`Has usado ${n} palabra${n===1?'':'s'}. El revisor necesita más información: usa al menos 4. Modelo: «Tengo la T-casual en la app. La he validado con el móvil».`);});
+
+$('#codeBtn').addEventListener('click',()=>{if($('#code').value.trim()===DIG.join('')){fb($('#f4'),1,'<strong>¡Candado abierto!</strong> Has superado el control del revisor. Ahora <strong>planifica tu viaje</strong> con Google Maps. Te llevamos allí en 3 segundos… 🗺️');glow();
+    setTimeout(()=>{location.hash='maps';scrollTo(0,0)},3000)}
+  else fb($('#f4'),0,'Ese no es el código. Mira los números del candado, en orden.');});
+
+/* Fichas de Google Maps */
+const FICHAS=[
+  {icon:'🏞️',title:'Rumbo al Park Güell',
+   origen:'Estació de Sitges',destino:'Park Güell (Barcelona)',
+   medios:['Tren de Rodalies (R2 Sud)','Metro (L3)','Autobús urbano (línea 24 o V19)'],
+   reto:'Explicar verbalmente la ruta paso a paso, indicando la estación donde se deja el tren, el punto de enlace entre líneas y la parada final.'},
+  {icon:'⚽',title:'Tarde de fútbol en el Camp Nou',
+   origen:'Estació de Castelldefels',destino:'Spotify Camp Nou (Barcelona)',
+   medios:['Tren de Rodalies (R2 Sud) hasta Barcelona-Sants','Metro (L5) o autobús urbano (línea H8 o 54)'],
+   reto:'Seleccionar la ruta que incluya un tramo final en autobús e integrarlo en la explicación oral con todas las expresiones obligatorias.'},
+  {icon:'🏖️',title:'Directos a la playa de la Barceloneta',
+   origen:'Estació de Sitges',destino:'Platja de la Barceloneta (Barcelona)',
+   medios:['Tren de Rodalies (R2 Sud) hasta Passeig de Gràcia','Metro (L4) o autobús (línea V15 o D20)'],
+   reto:'Describir el trayecto desde el centro urbano hasta la zona marítima usando el autobús en el último tramo y las estructuras obligatorias.'}
+];
+let activeFicha=-1;
+const fichaDetail=$('#fichaDetail');
+$$('.ficha-btn').forEach(b=>b.addEventListener('click',()=>{
+  const i=+b.dataset.ficha;
+  $$('.ficha-btn').forEach(x=>x.classList.remove('sel'));
+  if(activeFicha===i){activeFicha=-1;fichaDetail.style.display='none';$('#checklistBox').style.display='none';return}
+  activeFicha=i;b.classList.add('sel');
+  const f=FICHAS[i];
+  fichaDetail.innerHTML=`<div class="ficha-detail-inner">
+    <p><strong>${f.icon} ${esc(f.title)}</strong></p>
+    <p>📍 <strong>Origen:</strong> ${esc(f.origen)}</p>
+    <p>📍 <strong>Destino:</strong> ${esc(f.destino)}</p>
+    <p>🚆 <strong>Medios:</strong></p>
+    <div class="chips">${f.medios.map(m=>'<span class="tag">'+esc(m)+'</span>').join('')}</div>
+    <p>🎯 <strong>Reto:</strong> ${esc(f.reto)}</p>
+    <div class="row" style="margin-top:10px"><a class="btn pri" href="https://www.google.com/maps/dir/${encodeURIComponent(f.origen)}/${encodeURIComponent(f.destino)}/" target="_blank" rel="noopener">Abrir en Google Maps ↗</a></div>
+  </div>`;
+  fichaDetail.style.display='block';
+  $('#checklistBox').style.display='block';
+  oralReset();
+  fichaDetail.scrollIntoView({behavior:'smooth',block:'nearest'});
+}));
+
+const ORAL=['coger el metro / el tren','subir al bus','bajar del bus','hacer transbordo'];
+const oralRender=()=>{$('#oralChecks').innerHTML=ORAL.map((t,i)=>`<div class="check-item" data-ci="${i}">${esc(t)}</div>`).join('');$('#oralFb').className='fb'};
+const oralReset=()=>{oralRender()};
+$('#oralChecks').addEventListener('click',e=>{const c=e.target.closest('.check-item');if(c)c.classList.toggle('checked')});
+$('#oralCheck').addEventListener('click',()=>{
+  const n=$$('.check-item.checked').length;
+  if(n===4){fb($('#oralFb'),1,'<strong>¡Perfecto!</strong> Habéis usado las 4 expresiones obligatorias. 🎉');$('#finalBox').style.display='block';$('#finalBox').scrollIntoView({behavior:'smooth',block:'nearest'})}
+  else fb($('#oralFb'),0,`Habéis marcado <strong>${n} de 4</strong> expresiones. Revisad vuestro itinerario y usad las que faltan.`);
+});
+$('#oralReset').addEventListener('click',oralReset);
+oralRender();
+
+/* Navegación por pestañas */
+const groups={actividades:['intro','escape'],maps:['maps']};
+const show=()=>{const h=location.hash.slice(1);const g=groups[h]?h:'actividades';
+  Object.entries(groups).forEach(([k,ids])=>ids.forEach(n=>$('#v-'+n).classList.toggle('on',k===g)));
+  $$('.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+g)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});};
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+show();
+}
+</script>
+</body>
+</html>
